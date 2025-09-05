@@ -1,34 +1,51 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../services/api";
+import { register } from "../services/api";
 
 export default function RegisterPage() {
-  const [form, setForm] = useState({
-    firstName: "", lastName: "", email: "", username: "", password: ""
-  });
-
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
     try {
-      await api.post("/users/add", form);
-      alert("Pendaftaran berhasil! Silakan login.");
-      navigate("/login");
+      const res = await register({ email, password });
+      setSuccess("Register berhasil. Token: " + res.data.token);
+      setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
-      alert("Gagal daftar: " + (err.response?.data?.message || err.message));
+      setError(err.response?.data?.error || "Register gagal");
     }
   };
 
   return (
-    <form onSubmit={handleRegister}>
-      <h2>Register</h2>
-      <input name="firstName" placeholder="Nama Depan" onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
-      <input name="lastName" placeholder="Nama Belakang" onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
-      <input name="email" placeholder="Email" onChange={(e) => setForm({ ...form, email: e.target.value })} />
-      <input name="username" placeholder="Username" onChange={(e) => setForm({ ...form, username: e.target.value })} />
-      <input name="password" type="password" placeholder="Password" onChange={(e) => setForm({ ...form, password: e.target.value })} />
-      <button type="submit">Register</button>
-    </form>
+    <div className="container">
+      <div className="card" style={{ maxWidth: 400, margin: "0 auto" }}>
+        <h2>Register</h2>
+        <form onSubmit={handleSubmit} className="grid">
+          <input
+            className="input"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="email (e.g. eve.holt@reqres.in)"
+          />
+          <input
+            className="input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="password"
+          />
+          <button type="submit" className="btn btn-primary">Register</button>
+          {error && <p style={{ color: "crimson" }}>{error}</p>}
+          {success && <p style={{ color: "green" }}>{success}</p>}
+        </form>
+      </div>
+    </div>
   );
 }
